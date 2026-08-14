@@ -337,7 +337,7 @@
       );
     });
 
- // 7. Share / Submit Logic
+    // 7. Share / Submit Logic
     document.getElementById('shareBtn').addEventListener('click', () => {
       const dateVal = document.getElementById('dateInput').value;
       const locationVal = document.getElementById('locationInput').value || 'Not Specified';
@@ -360,17 +360,26 @@ ${obsVal}
 WHAT DID YOU LEARN?:
 ${learnVal}`;
 
-      // 1. Automatically copy the student's log entry to clipboard
-      navigator.clipboard.writeText(summaryText).then(() => {
-        // 2. Open Google Classroom's direct share window with your page linked
-        const pageUrl = encodeURIComponent(window.location.href);
-        const classroomUrl = `https://classroom.google.com/share?url=${pageUrl}`;
-        
-        alert("✨ Sky Journal log copied to your clipboard!\n\nGoogle Classroom is opening now. Choose your class/assignment, then PASTE (Ctrl+V) your log into your turn-in comments.");
-        
-        window.open(classroomUrl, "_blank");
-      }).catch(err => {
-        // Fallback if clipboard permission is blocked
-        window.open("https://classroom.google.com", "_blank");
-      });
+      // Clipboard Copy + Open Google Classroom Share
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summaryText).then(() => {
+          const pageUrl = encodeURIComponent(window.location.href);
+          const classroomUrl = `https://classroom.google.com/share?url=${pageUrl}`;
+          alert("✨ Sky Journal log copied to your clipboard!\n\nGoogle Classroom is opening now. Choose your class/assignment, then PASTE (Ctrl+V) your log into your turn-in comments.");
+          window.open(classroomUrl, "_blank");
+        }).catch(() => {
+          openClassroomFallback();
+        });
+      } else {
+        openClassroomFallback();
+      }
     });
+
+    function openClassroomFallback() {
+      alert("Opening Google Classroom now!");
+      const pageUrl = encodeURIComponent(window.location.href);
+      window.open(`https://classroom.google.com/share?url=${pageUrl}`, "_blank");
+    }
+  </script>
+</body>
+</html>
