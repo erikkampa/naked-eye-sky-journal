@@ -337,7 +337,7 @@
       );
     });
 
-    // 7. Share / Submit Logic
+ // 7. Share / Submit Logic
     document.getElementById('shareBtn').addEventListener('click', () => {
       const dateVal = document.getElementById('dateInput').value;
       const locationVal = document.getElementById('locationInput').value || 'Not Specified';
@@ -360,18 +360,17 @@ ${obsVal}
 WHAT DID YOU LEARN?:
 ${learnVal}`;
 
-      if (navigator.share) {
-        navigator.share({
-          title: `Sky Log - ${dateVal}`,
-          text: summaryText
-        }).catch(() => console.log('Share canceled'));
-      } else {
-        navigator.clipboard.writeText(summaryText).then(() => {
-          alert("Log copied to clipboard! Opening Google Classroom so you can paste it into your assignment.");
-          window.open("https://classroom.google.com", "_blank");
-        });
-      }
+      // 1. Automatically copy the student's log entry to clipboard
+      navigator.clipboard.writeText(summaryText).then(() => {
+        // 2. Open Google Classroom's direct share window with your page linked
+        const pageUrl = encodeURIComponent(window.location.href);
+        const classroomUrl = `https://classroom.google.com/share?url=${pageUrl}`;
+        
+        alert("✨ Sky Journal log copied to your clipboard!\n\nGoogle Classroom is opening now. Choose your class/assignment, then PASTE (Ctrl+V) your log into your turn-in comments.");
+        
+        window.open(classroomUrl, "_blank");
+      }).catch(err => {
+        // Fallback if clipboard permission is blocked
+        window.open("https://classroom.google.com", "_blank");
+      });
     });
-  </script>
-</body>
-</html>
