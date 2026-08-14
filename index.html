@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naked-Eye Sky Journal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Default: Red Night-Vision Theme */
+    :root {
+      --color-bg: #000000;
+      --color-primary: #ef4444;      /* red-500 */
+      --color-text-bright: #fca5a5;  /* red-300 */
+      --color-text-sub: #f87171;     /* red-400 */
+      --color-text-dim: #991b1b;     /* red-800 */
+      --color-border: #7f1d1d;       /* red-900 */
+      --color-card-bg: rgba(69, 10, 10, 0.35);
+      --color-btn-bg: #dc2626;       /* red-600 */
+      --color-btn-text: #000000;
+      --color-placeholder: #7f1d1d;
+    }
+
+    /* Indoor / Classroom Theme */
+    body.theme-standard {
+      --color-primary: #38bdf8;      /* sky-400 */
+      --color-text-bright: #f3f4f6;  /* gray-100 */
+      --color-text-sub: #e5e7eb;     /* gray-200 */
+      --color-text-dim: #9ca3af;     /* gray-400 */
+      --color-border: #374151;       /* gray-700 */
+      --color-card-bg: rgba(31, 41, 55, 0.5);
+      --color-btn-bg: #2563eb;       /* blue-600 */
+      --color-btn-text: #ffffff;
+      --color-placeholder: #6b7280;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text-sub);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      transition: color 0.2s ease;
+    }
+
+    .theme-primary { color: var(--color-primary); }
+    .theme-bright { color: var(--color-text-bright); }
+    .theme-sub { color: var(--color-text-sub); }
+    .theme-dim { color: var(--color-text-dim); }
+    .theme-border { border-color: var(--color-border); }
+    .theme-card { background-color: var(--color-card-bg); }
+    .theme-btn { background-color: var(--color-btn-bg); color: var(--color-btn-text); }
+    
+    ::placeholder { color: var(--color-placeholder) !important; opacity: 1; }
+  </style>
+</head>
+<body class="p-4 max-w-md mx-auto min-h-screen flex flex-col justify-between">
+
+  <div>
+    <!-- Subtle Tuesday Weekly Schedule Banner -->
+    <div class="mb-4 theme-card theme-border border rounded px-3 py-1.5 text-center flex items-center justify-center gap-1.5 shadow-sm">
+      <span class="text-xs">🗓️</span>
+      <span class="text-[11px] theme-sub font-medium tracking-wide">
+        Logs checked weekly on <strong class="theme-bright underline underline-offset-2">Tuesdays</strong> (prior to class)
+      </span>
+    </div>
+
+    <!-- Header & Theme Toggle Switch -->
+    <header class="border-b theme-border pb-3 mb-5 flex items-center justify-between">
+      <div class="text-left">
+        <h1 class="text-lg font-bold tracking-widest theme-primary uppercase">
+          🌙 Naked-Eye Sky Journal
+        </h1>
+        <p class="text-[10px] theme-dim italic mt-0.5">
+          "How have humans made sense of the sky using only their eyes... and math?"
+        </p>
+      </div>
+      
+      <!-- Subtle Theme Toggle Switch -->
+      <button 
+        type="button" 
+        id="themeToggleBtn"
+        class="text-[10px] border theme-border theme-card px-2.5 py-1 rounded theme-sub hover:opacity-80 transition-all whitespace-nowrap ml-2 shadow-sm"
+      >
+        🔴 Red Mode
+      </button>
+    </header>
+
+    <!-- Journal Form -->
+    <form id="skyJournalForm" class="space-y-5">
+      
+      <!-- Date & Time -->
+      <div>
+        <label class="block text-xs font-semibold uppercase mb-1 theme-bright">Date & Time</label>
+        <input 
+          type="datetime-local" 
+          id="dateInput"
+          class="w-full theme-card border theme-border rounded p-2 theme-sub focus:outline-none"
+          required
+        />
+      </div>
+
+      <!-- Auto-Detected Moon Phase Display -->
+      <div class="theme-card border theme-border rounded p-3 text-xs flex items-center justify-between shadow-inner">
+        <div>
+          <span class="block text-[10px] theme-dim uppercase font-bold tracking-wider">Auto-Detected Moon Phase</span>
+          <span id="moonPhaseText" class="theme-bright font-bold text-sm">Calculating...</span>
+        </div>
+        <span id="moonPhaseIcon" class="text-3xl">🌑</span>
+      </div>
+
+      <!-- Location & GPS -->
+      <div>
+        <label class="block text-xs font-semibold uppercase mb-1 theme-bright">Location</label>
+        <input 
+          type="text" 
+          id="locationInput"
+          placeholder="e.g. Backyard, School Field, Park"
+          class="w-full theme-card border theme-border rounded p-2 theme-sub focus:outline-none"
+        />
+        <div class="mt-2 flex items-center justify-between">
+          <button
+            type="button"
+            id="gpsBtn"
+            class="text-xs border theme-border theme-sub hover:opacity-80 px-3 py-1.5 rounded transition-colors"
+          >
+            📍 Auto-Detect GPS Coordinates
+          </button>
+          <span id="gpsStatus" class="text-[10px] theme-dim"></span>
+        </div>
+      </div>
+
+      <!-- Optional Optics Drawer -->
+      <div class="border theme-border rounded overflow-hidden">
+        <button
+          type="button"
+          id="opticsToggleBtn"
+          class="w-full text-left px-3 py-2 text-xs theme-sub hover:opacity-80 flex justify-between items-center"
+        >
+          <span>🔭 Enhanced Optics / Sky Apps (Optional)</span>
+          <span id="opticsArrow">▼</span>
+        </button>
+        <div id="opticsDrawer" class="hidden p-3 theme-card border-t theme-border space-y-2">
+          <p class="text-[10px] theme-dim mb-2">
+            Naked eye is standard! Check below only if you used extra tools:
+          </p>
+          <label class="flex items-center gap-2 text-xs theme-sub cursor-pointer">
+            <input type="checkbox" value="Binoculars" class="optics-check accent-red-600"> Binoculars
+          </label>
+          <label class="flex items-center gap-2 text-xs theme-sub cursor-pointer">
+            <input type="checkbox" value="Telescope" class="optics-check accent-red-600"> Telescope
+          </label>
+          <label class="flex items-center gap-2 text-xs theme-sub cursor-pointer">
+            <input type="checkbox" value="Sky App (e.g. Stellarium)" class="optics-check accent-red-600"> Sky App (e.g. Stellarium)
+          </label>
+        </div>
+      </div>
+
+      <!-- Observation Focus -->
+      <div>
+        <label class="block text-xs font-semibold uppercase mb-2 theme-bright">Observation Focus</label>
+        <div class="grid grid-cols-2 gap-2" id="categoryContainer">
+          <button type="button" data-val="Moon Phases" class="cat-btn p-2 text-xs border theme-border rounded text-left theme-sub theme-card">Moon Phases</button>
+          <button type="button" data-val="Planet Movement" class="cat-btn p-2 text-xs border theme-border rounded text-left theme-sub theme-card">Planet Movement</button>
+          <button type="button" data-val="Constellation Shifts" class="cat-btn p-2 text-xs border theme-border rounded text-left theme-sub theme-card">Constellation Shifts</button>
+          <button type="button" data-val="Anomalies / Meteors" class="cat-btn p-2 text-xs border theme-border rounded text-left theme-sub theme-card">Anomalies / Meteors</button>
+        </div>
+      </div>
+
+      <!-- Actual Observations -->
+      <div>
+        <label class="block text-xs font-semibold uppercase mb-1 theme-bright">Actual Observations</label>
+        <textarea 
+          id="observationsInput"
+          rows="4"
+          placeholder="What do you see? Describe positions, alignments, colors, or changes..."
+          class="w-full theme-card border theme-border rounded p-2 theme-sub focus:outline-none"
+        ></textarea>
+      </div>
+
+      <!-- What Did You Learn? -->
+      <div>
+        <label class="block text-xs font-semibold uppercase mb-1 theme-bright">What Did You Learn?</label>
+        <textarea 
+          id="learningInput"
+          rows="3"
+          placeholder="Connect your observation to a question, math concept, or scientific pattern..."
+          class="w-full theme-card border theme-border rounded p-2 theme-sub focus:outline-none"
+        ></textarea>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="button"
+        id="shareBtn"
+        class="w-full theme-btn font-bold uppercase py-3 rounded tracking-wider hover:opacity-90 transition-opacity shadow-lg mt-4"
+      >
+        Attach to Google Classroom 🚀
+      </button>
+
+    </form>
+  </div>
+
+  <footer class="text-center text-[10px] theme-dim mt-8">
+    Zero PII Stored • Client-Side Native Hand-off
+  </footer>
+
+  <script>
+    // 1. Auto-fill Current Local Date/Time
+    const dateInput = document.getElementById('dateInput');
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    dateInput.value = now.toISOString().slice(0, 16);
+
+    // 2. Full UI Theme Toggle Switch (Red Mode Default)
+    let isRedMode = true;
+    const themeBtn = document.getElementById('themeToggleBtn');
+    
+    themeBtn.addEventListener('click', () => {
+      isRedMode = !isRedMode;
+      if (isRedMode) {
+        document.body.classList.remove('theme-standard');
+        themeBtn.textContent = '🔴 Red Mode';
+      } else {
+        document.body.classList.add('theme-standard');
+        themeBtn.textContent = '⚪ Indoor Mode';
+      }
+    });
+
+    // 3. Astronomical Moon Phase Calculation
+    let currentMoonPhaseStr = "";
+
+    function calculateMoonPhase(dateObj) {
+      const knownNewMoon = new Date(Date.UTC(2026, 7, 12, 17, 36));
+      const synodicMonth = 29.53058770576;
+      
+      const diffMs = dateObj.getTime() - knownNewMoon.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      let age = (diffDays % synodicMonth);
+      if (age < 0) age += synodicMonth;
+
+      const illPct = Math.round(50 * (1 - Math.cos((2 * Math.PI * age) / synodicMonth)));
+
+      let phaseName = "";
+      let icon = "";
+
+      if (age < 1.84566 || age >= 27.68494) {
+        phaseName = "New Moon";
+        icon = "🌑";
+      } else if (age < 5.53699) {
+        phaseName = "Waxing Crescent";
+        icon = "🌒";
+      } else if (age < 9.22831) {
+        phaseName = "First Quarter";
+        icon = "🌓";
+      } else if (age < 12.91964) {
+        phaseName = "Waxing Gibbous";
+        icon = "🌔";
+      } else if (age < 16.61096) {
+        phaseName = "Full Moon";
+        icon = "🌕";
+      } else if (age < 20.30229) {
+        phaseName = "Waning Gibbous";
+        icon = "🌖";
+      } else if (age < 23.99361) {
+        phaseName = "Last Quarter";
+        icon = "🌗";
+      } else {
+        phaseName = "Waning Crescent";
+        icon = "🌘";
+      }
+
+      return { phaseName, icon, illPct };
+    }
+
+    function updateMoonUI() {
+      const selectedDate = new Date(dateInput.value || Date.now());
+      const { phaseName, icon, illPct } = calculateMoonPhase(selectedDate);
+      
+      currentMoonPhaseStr = `${icon} ${phaseName} (~${illPct}% illuminated)`;
+      document.getElementById('moonPhaseText').textContent = `${phaseName} (~${illPct}% illuminated)`;
+      document.getElementById('moonPhaseIcon').textContent = icon;
+    }
+
+    updateMoonUI();
+    dateInput.addEventListener('change', updateMoonUI);
+
+    // 4. Toggle Category Buttons
+    let selectedCategories = [];
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-val');
+        if (selectedCategories.includes(val)) {
+          selectedCategories = selectedCategories.filter(c => c !== val);
+          btn.classList.remove('theme-btn', 'font-bold');
+          btn.classList.add('theme-card', 'theme-sub');
+        } else {
+          selectedCategories.push(val);
+          btn.classList.add('theme-btn', 'font-bold');
+          btn.classList.remove('theme-card', 'theme-sub');
+        }
+      });
+    });
+
+    // 5. Optional Optics Drawer Toggle
+    const opticsDrawer = document.getElementById('opticsDrawer');
+    const opticsArrow = document.getElementById('opticsArrow');
+    document.getElementById('opticsToggleBtn').addEventListener('click', () => {
+      const isHidden = opticsDrawer.classList.toggle('hidden');
+      opticsArrow.textContent = isHidden ? '▼' : '▲';
+    });
+
+    // 6. GPS Auto-Detection
+    document.getElementById('gpsBtn').addEventListener('click', () => {
+      const status = document.getElementById('gpsStatus');
+      const locationInput = document.getElementById('locationInput');
+
+      if (!navigator.geolocation) {
+        status.textContent = "GPS not supported";
+        return;
+      }
+
+      status.textContent = "Fetching...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const latStr = `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'}`;
+          const lngStr = `${Math.abs(lng).toFixed(4)}° ${lng >= 0 ? 'E' : 'W'}`;
+          
+          const gpsText = `GPS: ${latStr}, ${lngStr}`;
+          locationInput.value = locationInput.value ? `${locationInput.value} (${gpsText})` : gpsText;
+          status.textContent = "✓ Added";
+        },
+        () => {
+          status.textContent = "Permission denied";
+        },
+        { timeout: 10000 }
+      );
+    });
+
+    // 7. Share / Submit Logic
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const dateVal = document.getElementById('dateInput').value;
+      const locationVal = document.getElementById('locationInput').value || 'Not Specified';
+      const obsVal = document.getElementById('observationsInput').value || 'None recorded.';
+      const learnVal = document.getElementById('learningInput').value || 'None recorded.';
+      
+      const opticsChecked = Array.from(document.querySelectorAll('.optics-check:checked')).map(c => c.value);
+      const toolsUsed = opticsChecked.length > 0 ? opticsChecked.join(', ') : 'Naked Eye';
+
+      const summaryText = `NAKED-EYE SKY JOURNAL ENTRY
+Date/Time: ${dateVal}
+Moon Phase: ${currentMoonPhaseStr}
+Location: ${locationVal}
+Tools / Optics: ${toolsUsed}
+Observation Focus: ${selectedCategories.join(', ') || 'General Stargazing'}
+
+OBSERVATIONS:
+${obsVal}
+
+WHAT DID YOU LEARN?:
+${learnVal}`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: `Sky Log - ${dateVal}`,
+          text: summaryText
+        }).catch(() => console.log('Share canceled'));
+      } else {
+        navigator.clipboard.writeText(summaryText).then(() => {
+          alert("Log copied to clipboard! Opening Google Classroom so you can paste it into your assignment.");
+          window.open("https://classroom.google.com", "_blank");
+        });
+      }
+    });
+  </script>
+</body>
+</html>
